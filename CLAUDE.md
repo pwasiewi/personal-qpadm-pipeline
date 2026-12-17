@@ -41,23 +41,27 @@ The June 2026 "closed findings" (Ukraine_IA_Lusatian best source p≈0.9–1.0, 
 south, Avar/G25 artefacts "falsified by step 8") were all computed on mis-decoded data.
 The table below replaces them.
 
-## Findings on correct data (2026-10-22)
+## Findings on correct data (2026-10-22, amended 2026-12-17)
+
+**Amended after an outside review (2026-12-17): `aadr/examples/PW_WGS_review_20261217.md` is the
+current statement.** Rows marked ⚠ below were over-read; the review column says what stands.
 
 | Question | Answer | Where |
 |---|---|---|
 | Can set 1 (Mbuti/Yoruba/Han outgroups) rank European sources? | **No.** On arrays 33/38 sources in step 07 and every Polish source in step 06 fit; on PW WGS 26/38. It only rejects East-Asian/Siberian, Near-Eastern, Ashkenazi and pure early-farmer sources | arrays + WGS, steps 06–07 |
 | Germany/CWC component (Germany_IA proxy) | **Not supported**: weight never significant, 6/6 outgroup sets (arrays, WGS HO), 5/5 (WGS 1240K) | steps 04–05 |
 | Hidden second source (steppe, Siberian, Near-Eastern, Ashkenazi, Avar) | **None**: 0 SIGNIFICANT-2src on either array; such second sources are rejected outright | step 08 |
-| Best single sources for PW (WGS, ancient outgroups) | Poland_IA (= Piast-era 900–1200 CE), Poland_EarlySlav, Poland_EarlyMedieval_Slav, Lithuania_LBA fit on HO and 1240K. Ukraine_IA_Lusatian, Wielbark, Przeworsk, Trzciniec, Corded Ware, Sweden_IA, Avars, Hungarian Conquerors are rejected | set 2 |
-| Medieval Polish regions for PW | Greater Poland East (Ląd), Gniezno, Poznań, Masovia (Płońsk), Lubusz (Santok), Czechia EarlySlav fit. Silesia, Kuyavia, Bodzia are rejected. Regions are barely distinguishable from each other | set 3 |
-| Pre-medieval sources only | No single source fits PW. Pairs that fit = East-Baltic LBA/EIA ~30–45 % + Central/Northern European IA ~55–70 %. Best: Przeworsk 0.6 + Latvia_LBA_FlatGraves 0.4, which also fits JW | set 4 |
-| Distal PW | WHG ~5 %, Steppe ~60 %, EEF ~35 % (SE 0.05–0.08) | set 2, 12 |
+| ⚠ Best single sources for PW (WGS, ancient outgroups) | The three medieval Polish groups (Poland_IA = Piast-era 900–1200 CE, Poland_EarlySlav, Poland_EarlyMedieval_Slav) fit on both panels and in all four chromosome halves — **and fit 27–28 of 34 present-day Belarusian, Czech and Ukrainian controls**, so this is not specific to PW. Corded Ware, Avars, Conquerors are rejected for PW and all controls. Wielbark, Przeworsk, Sweden_IA are rejected for PW but fit most controls; the direct test of that difference is null (z +0.99). Lithuania_LBA, Ukraine_IA_Lusatian, Trzciniec: not stable between genome halves | set 2 + review |
+| ⚠ Medieval Polish regions for PW | **No placement is supported.** f4(C, PW; A, B) against 34 controls: 0 of 36 region pairs at \|z\| ≥ 2, and a positive control shows the statistic cannot place even an ideal member (median \|z\| 0.71). The earlier fits/rejections per region are single-genome verdicts; the Silesia group repels every target including Han. Regions = one or two cemeteries each | set 3 + scripts 22, 23 |
+| ⚠ Pre-medieval sources only | No single source fits PW. The fitting pairs (East-Baltic LBA/EIA + Central/Northern European IA) come from ~230 models with p in the 0.05–0.15 band: candidates, not a result | set 4 |
+| ⚠ Distal PW | Steppe ~60 %, EEF ~35 % (SE 0.05–0.08). WHG 0.05 ± 0.06 is not established: the model without it fits on 1240K (p 0.66), marginal on HO (p 0.040) | set 2, 12 |
 | PW vs JW | **Indistinguishable**: qpWave p 0.48–0.86, 0/63 f4 with \|z\| ≥ 3 | `pair_compare.R` |
 | Przeworsk vs Wielbark channel | Indistinguishable on arrays; both rejected as sole sources on WGS | step 09, set 2 |
-| Own PCA + nMonte (G25-style) | PW ≈ medieval Płońsk 69 % + Santok 16 % + CW/BA 15 %; JW ≈ Ląd 51 % + Płońsk 41 %. Agrees with set 3 | `aadr/pca/` |
+| ⚠ Own PCA + nMonte (G25-style) | Nearest-group statements only. Percentages for one person (e.g. "Płońsk 69 %") are at or below the method's noise; projected samples are shrunk beyond the first few PCs and the basis has no Polish population | `aadr/pca/` |
 | AM (aadr_eu) | European, no continental admixture (f3 24/24 n.s.). On 43K SNPs Germany_AltInden_EarlyMedieval fits alone (p 0.53); England IA/Saxon, French IA, Spanish, Italian_North, Poland_EarlySlav bases are rejected alone (p 0.006–0.028); 0 SIGNIFICANT-2src of 401 | aadr_eu 07, 07b, 08 |
 
-Read p-values across sources as fit / no fit, never as a ranking.
+Read p-values across sources as fit / no fit, never as a ranking — and a fit / no fit with p
+between about 0.01 and 0.2 as unstable until it survives pitfalls 26–33.
 
 ## Repository layout
 
@@ -83,6 +87,13 @@ aadr/
                              30_trzciniec_tests.R (f4 scan, Gustorzyn split, qpAdm, 3-source)
   set6/                      40_add_external.R: merge an external PLINK package (Poseidon)
                              into a set-N fileset, then SET=set6 runs the set-5 tests
+                             41_modern_controls.R: the same tests on present-day AADR
+                             individuals (one-person groups) as a control for the target
+                             42_source_competition.R: qpWave clade tests between candidate
+                             sources + single/two-source model competition (identifiability)
+  set3/22_region_f4_geno.R   region-pair f4 from genotypes, per-quadruple SNPs (true allsnps)
+  set3/23_direct_f4_controls.R  f4(C, T; A, B) vs pooled present-day controls + sub-groups
+                             + leave-one-out: the form that tests the target itself
   pair_compare.R             two targets on shared SNPs (qpWave clade, f4 scan, distal)
   pca/                       own 25-PC PCA (30_build_pca.py; --extra-plink projects every
                              individual of a PLINK set) + mapping to G25 catalogue ids (32)
@@ -174,6 +185,45 @@ Numbers 1–16 are cited by number in script comments; keep them stable.
     Benjamini-Hochberg `q_second < 0.05`. The lax rule produced 25 false hits, all on
     the n=3 Ukraine_IA_Lusatian base. `aadr/08` still has the lax rule (0 hits on
     the arrays anyway).
+24. **A rotating right set already contains every rival, so "model competition" against it
+    is a no-op** (p_base == p_competed to the last digit; seen 2026-10-24 in set6/42). Run
+    competition against the FIXED deep outgroups, then add the rival.
+25. **Check source collinearity before quoting any weight.** qpWave on the two sources with
+    the deep outgroups: `p(rank 0) > 0.05` means they are not distinguishable and the
+    mixture weight is unidentified (set6/42 found Trzciniec vs Baltic LBA p 0.17-0.31,
+    producing qpAdm weights of -4.2 and +3.1). Weights outside [0,1] are the symptom, not a
+    result. Always report weight +- SE and compare the within-group SD of the weight to its
+    mean SE (set6/41 prints this).
+26. **f4(Mbuti, T; A, B) compared between targets is not a test of T.** Every target shares the
+    noise and any data-quality difference of A and B (a z of -3.8 for the target came with a
+    median of -2.8 over 35 present-day controls and -2.4 for Han). Use f4(C, T; A, B) with C =
+    pooled present-day controls, per control sub-group, and leave-one-out (`set3/23`).
+27. **A null needs a positive control before it means anything.** Hold real members out of a group
+    and draw synthetic genomes from half of it; if an ideal member cannot be placed, the statement
+    is "no power", not "no difference".
+28. **Put present-day controls through every model whose fit is quoted for the target.** The
+    single-source fits to medieval Polish groups turned out to be shared by 27-28 of 34 neighbours;
+    fitting sources per control ran from 1 to 13 of 17.
+29. **Never compare qpAdm p-values between targets to learn about a source.** The difference of
+    two targets' f4 vectors is f4(T1, T2; R1, Rj): the source is not in it.
+30. **Verdicts with p between about 0.01 and 0.2 are not stable.** Rerun on odd / even chromosomes
+    and on random halves (per-chromosome f2 caches can be concatenated along the block axis): two
+    such models flipped between random halves in 14 of 20 splits.
+31. **Nested panels are one confirmation.** HO SNPs are a subset of 1240K on the same individuals;
+    another f2 routine on the same fileset is the same data again.
+32. **Nested qpAdm questions: read the jackknife SE of the weight.** A chi-square difference was
+    1.6-5 times more confident, and a `popdrop` row with a weight held at zero is not a stand-alone
+    single-source test (it gave p 2.5e-6 where the stand-alone run gave 0.005).
+33. **The loose FIT range (-2 SE .. 1 + 2 SE) hides unneeded second sources**: 15 of 40 two-source
+    FITs on 1240K had a weight outside 0-1. `13_rotating.R` and `21_region_tests.R` write
+    `weight_range`; only `inside` counts.
+34. **A fixed f2 mask can leave almost nothing and still finish**: `10_build_f2.R` now stops below
+    `MIN_SNPS` (10,000).
+35. **Labels and tools:** a population label `T` or `F` becomes a logical in `read.table()`
+    without `colClasses = "character"`; a transversion-only fileset written by plink2 `--make-bed`
+    failed in admixtools' block assignment while the p-link (1.9) one worked; SE alone is not a
+    power readout when the SNP set changes allele frequencies (rare variants shrink statistic and
+    error together) — compare z on contrasts with a known signal against count-matched random SNPs.
 
 ## SNP-count expectations
 

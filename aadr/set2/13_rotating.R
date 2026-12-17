@@ -14,8 +14,17 @@
 #   UNIDENTIFIABLE   p >= 0.05 but some SE > MAX_SE (default 0.25): the two
 #                    sources are collinear, any weights fit -- not evidence
 #   REJECTED         p <  0.05
-# A 2-source FIT whose 1-source parts are both REJECTED is real admixture
-# evidence; a FIT that only adds a second source to a 1-source FIT is not.
+# The FIT range is deliberately loose, so every model also gets weight_range:
+#   inside      every weight +- 2 SE lies within [0, 1]
+#   borderline  every weight is within [0, 1] but a +- 2 SE interval leaves it
+#   outside     a point estimate is below 0 or above 1 (second source not needed)
+# Only "inside" 2-source fits have two clearly non-zero components.
+#
+# A 2-source FIT whose 1-source parts are both REJECTED is NOT a nested test:
+# model A is tested with B in the right set, model A + B without it, so the two
+# p-values use different outgroups. Such pairs are flagged "both parts rejected
+# alone" as candidates only; a FIT that adds a source to a 1-source FIT is not
+# evidence for the second source at all.
 #
 # Usage:  Rscript aadr/set2/13_rotating.R <merged_prefix> <aadr_prefix> [target]
 # Env:    MAX_SRC=1 to skip the 2-source models (pool of 16 = 120 models).
@@ -55,7 +64,8 @@ for (i in seq_along(models)) {
                 error = function(e) NULL)
   if (is.null(m)) {
     rows[[i]] <- data.frame(n_src = length(left), sources = paste(left, collapse = " + "),
-                            p = NA, weights = "", verdict = "ERROR", stringsAsFactors = FALSE)
+                            p = NA, weights = "", verdict = "ERROR", weight_range = "",
+                            stringsAsFactors = FALSE)
     next
   }
   p <- m$rankdrop$p[m$rankdrop$f4rank == length(left) - 1L]
@@ -66,17 +76,21 @@ for (i in seq_along(models)) {
     weights = paste(sprintf("%.2f±%.2f", w$weight, w$se), collapse = " | "),
     verdict = if (p < 0.05) "REJECTED" else if (any(w$se > max_se)) "UNIDENTIFIABLE"
               else if (physical) "FIT" else "FIT-unphysical",
+    weight_range = if (any(w$weight < 0 | w$weight > 1)) "outside"
+                   else if (all(w$weight - 2 * w$se >= 0 & w$weight + 2 * w$se <= 1)) "inside"
+                   else "borderline",
     stringsAsFactors = FALSE)
   if (i %% 20 == 0) cat(sprintf("  %d/%d models\n", i, length(models)))
 }
 res <- do.call(rbind, rows)
 
-# Flag 2-source fits that need both sources (both 1-source parts rejected).
+# Flag 2-source fits whose 1-source parts are both rejected (candidates only:
+# the right sets differ, see the header).
 one <- setNames(res$verdict[res$n_src == 1], res$sources[res$n_src == 1])
 res$note <- ""
 for (k in which(res$n_src == 2 & res$verdict == "FIT")) {
   parts <- strsplit(res$sources[k], " + ", fixed = TRUE)[[1]]
-  if (all(one[parts] == "REJECTED")) res$note[k] <- "both parts rejected alone: ADMIXTURE"
+  if (all(one[parts] == "REJECTED")) res$note[k] <- "both parts rejected alone (right sets differ)"
   else res$note[k] <- "a part fits alone"
 }
 ord <- order(match(res$verdict, c("FIT", "FIT-unphysical", "UNIDENTIFIABLE", "REJECTED", "ERROR")), res$n_src, -res$p)
@@ -88,7 +102,10 @@ if (max_src >= 2) {
   two <- res[res$n_src == 2 & res$verdict %in% c("FIT", "FIT-unphysical"), ]
   cat(sprintf("\n--- 2-source models that fit with identifiable weights: %d of %d (%d more fit but are UNIDENTIFIABLE) ---\n",
               nrow(two), sum(res$n_src == 2), sum(res$n_src == 2 & res$verdict == "UNIDENTIFIABLE")))
-  if (nrow(two) > 0) print(transform(two[, c("sources", "p", "weights", "verdict", "note")], p = signif(p, 3)), row.names = FALSE)
+  if (nrow(two) > 0) print(transform(two[, c("sources", "p", "weights", "verdict", "weight_range", "note")], p = signif(p, 3)), row.names = FALSE)
+  fit2 <- res[res$n_src == 2 & res$verdict == "FIT", ]
+  cat(sprintf("\n  2-source FIT by weight range: %s\n",
+              paste(names(table(fit2$weight_range)), table(fit2$weight_range), sep = "=", collapse = "  ")))
 }
 out <- file.path(d$out, paste0("13_rotating_", target, ".tsv"))
 write.table(res, out, sep = "\t", quote = FALSE, row.names = FALSE)

@@ -10,7 +10,11 @@
 #  C. Outgroup f3(Mbuti; TARGET, X) for regions and reference periods.
 #  D. Rotating qpAdm: pool = regions + reference periods; for each 1-source and
 #     2-source model the unused pool members join the right set (as set 2/13).
-#     Verdicts FIT / FIT-unphysical / UNIDENTIFIABLE (SE > MAX_SE) / REJECTED.
+#     Verdicts FIT / FIT-unphysical / UNIDENTIFIABLE (SE > MAX_SE) / REJECTED,
+#     plus weight_range inside / borderline / outside (see set2/13_rotating.R).
+# With ALLSNPS=1 the cache is built with maxmiss=1: every f2 pair uses its own
+# SNP set, which is NOT qpAdm's allsnps. For f4 on the SNPs shared by all four
+# populations use set3/22_region_f4_geno.R.
 #
 # Usage:  Rscript aadr/set3/21_region_tests.R <merged_prefix> <aadr_prefix> [target]
 # Env:    MAX_SE (0.25), MAX_SRC (2)
@@ -97,14 +101,17 @@ rows <- lapply(models, function(left) {
   m <- tryCatch(suppressMessages(qpadm(f2b, left = left, right = c(right_fixed, setdiff(pool, left)),
                                        target = target, verbose = FALSE)), error = function(e) NULL)
   if (is.null(m)) return(data.frame(n_src = length(left), sources = paste(left, collapse = " + "),
-                                    p = NA, weights = "", verdict = "ERROR"))
+                                    p = NA, weights = "", verdict = "ERROR", weight_range = ""))
   p <- m$rankdrop$p[m$rankdrop$f4rank == length(left) - 1L]
   w <- m$weights[match(left, m$weights$left), ]
   phys <- all(w$weight >= -2 * w$se & w$weight <= 1 + 2 * w$se)
   data.frame(n_src = length(left), sources = paste(left, collapse = " + "), p = p,
              weights = paste(sprintf("%.2f±%.2f", w$weight, w$se), collapse = " | "),
              verdict = if (p < 0.05) "REJECTED" else if (any(w$se > max_se)) "UNIDENTIFIABLE"
-                       else if (phys) "FIT" else "FIT-unphysical")
+                       else if (phys) "FIT" else "FIT-unphysical",
+             weight_range = if (any(w$weight < 0 | w$weight > 1)) "outside"
+                            else if (all(w$weight - 2 * w$se >= 0 & w$weight + 2 * w$se <= 1)) "inside"
+                            else "borderline")
 })
 D <- do.call(rbind, rows)
 D <- D[order(match(D$verdict, c("FIT", "FIT-unphysical", "UNIDENTIFIABLE", "REJECTED", "ERROR")), D$n_src, -D$p), ]
@@ -114,6 +121,6 @@ print(transform(D[D$n_src == 1, c("sources", "p", "verdict")], p = signif(p, 3))
 two <- D[D$n_src == 2 & D$verdict %in% c("FIT", "FIT-unphysical"), ]
 cat(sprintf("\n  2-source FIT with identifiable weights: %d of %d (UNIDENTIFIABLE: %d)\n",
             nrow(two), sum(D$n_src == 2), sum(D$n_src == 2 & D$verdict == "UNIDENTIFIABLE")))
-if (nrow(two)) print(transform(head(two, 25)[, c("sources", "p", "weights")], p = signif(p, 3)), row.names = FALSE)
+if (nrow(two)) print(transform(head(two, 25)[, c("sources", "p", "weights", "weight_range")], p = signif(p, 3)), row.names = FALSE)
 save(D, "rotating")
 cat(sprintf("\n  Saved: %s/21_*_%s.tsv\n", d$out, target))

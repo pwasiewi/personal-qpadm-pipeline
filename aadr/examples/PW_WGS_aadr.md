@@ -4,6 +4,14 @@
 > candidates), set 6 (Gretzinger et al. 2025 Migration/Slavic-period genomes) and a
 > PCA with those 590 individuals projected.
 
+> **Superseded in part — read `PW_WGS_review_20261217.md` first.** An outside review
+> (2026-12-17) added the controls this report lacks. In short: the single-source fits to medieval
+> Polish groups are shared by most present-day Belarusian, Czech and Ukrainian controls; no
+> regional placement inside medieval Poland is supported (the statistic cannot place even an ideal
+> member); verdicts with p between about 0.01 and 0.2 are not stable; the WHG share and every
+> two-source model are not established; nMonte percentages for one person are not reliable.
+> The tables below are kept as the record of what was run.
+
 First results on **correctly decoded** AADR genotypes. All June 2026 AADR results
 were computed on TGENO files that admixtools mis-decoded and are superseded — see
 "TGENO" in `../../CLAUDE.md`; the consumer-array reruns are in `PW_JW_arrays_aadr.md`.
@@ -49,6 +57,8 @@ both panels:
 Ukraine_IA_Lusatian ~0.75 + Croatia_EarlyMedieval_Avar or Slovakia_MigrationPeriod
 ~0.25 — i.e. the Volhynian Lusatians alone are slightly too far from PW, and a
 Central/South-European component closes the gap. Weak evidence, not a finding.
+(2026-12-17: on one right set the Avar weight is 0.24 ± 0.06 on 1240K and 0.21 ± 0.09 on HO;
+Lusatian is n = 3 and its own verdict flips between genome halves. Candidate only.)
 Models whose weight SE exceeds 0.25 are reported as UNIDENTIFIABLE (HO 44, 1240K 31).
 
 ### f4 scan
@@ -111,6 +121,12 @@ Regions built by site from the AADR .anno (see `aadr/set3/`). Rotating qpAdm,
 | Silesia (Niemcza, Milicz, Groszowice) | 0.003 | 0.003 | rejected |
 | Kuyavia (Markowice, Balczewo) | 0.003 | 5e-5 | rejected |
 | Bodzia elite | 0.006 | 0.028 | rejected |
+
+**2026-12-17: do not read this table as a regional placement.** "Fits" and "rejected" here are
+single-genome verdicts of the kind shown to be unstable, the regions are one or two cemeteries
+each (Masovia = Płońsk 17 of 18), and the direct test against present-day controls finds 0 of 36
+region pairs at |z| ≥ 2 while a positive control shows it could not place even an ideal member.
+The Silesia group repels every target, including Han and Karitiana.
 
 Regions are barely distinguishable from each other against deep outgroups
 (qpWave: 0/28 pairs on HO, 6/28 on 1240K, Kuyavia in 5 of those 6). Not tested

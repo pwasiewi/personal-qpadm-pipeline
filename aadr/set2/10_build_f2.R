@@ -11,6 +11,7 @@
 #          $AADR_GENO/v66.p1_HO.aadr.patch.PUB PW
 #
 # Environment:
+#   MIN_SNPS stop if fewer SNPs survive the mask (default 10000)
 #   MAXMISS  extract_f2 maxmiss (default 0 = SNP must be covered in EVERY
 #            population). Ancient singletons (Malta, UstIshim) cut the SNP
 #            count; the script prints it -- raise to e.g. 0.1 only knowingly.
@@ -167,6 +168,15 @@ n_by <- table(fam$FID)
 cat("--- extract_f2 (one pass, block-split) ---\n")
 extract_f2(d$prefix, outdir = d$f2, pops = c(target, all_pops), maxmiss = maxmiss,
            maxmem = 1000, overwrite = TRUE, format = "plink", verbose = TRUE)
+
+# A mask that leaves almost nothing must not end in "DONE" (set 5 once kept 1 SNP).
+min_snps <- as.numeric(Sys.getenv("MIN_SNPS", "10000"))
+chk <- read_f2(d$f2, pops = c(target, all_pops)[1:2])
+n_kept <- sum(as.numeric(sub(".*l", "", dimnames(chk)[[3]])))
+cat(sprintf("\n  SNPs in the cache (sum of block lengths): %s\n", format(n_kept, big.mark = ",")))
+if (n_kept < min_snps)
+  stop(sprintf("only %s SNPs survive maxmiss = %g (MIN_SNPS = %s): drop the sparsest population or raise MAXMISS",
+               n_kept, maxmiss, min_snps))
 
 cat("\n  Sample sizes in the cache:\n")
 print(n_by[c(target, all_pops)])

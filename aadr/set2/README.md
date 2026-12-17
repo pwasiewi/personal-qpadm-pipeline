@@ -27,7 +27,8 @@ done
 ```
 
 Outputs land in `<run_dir>/set2/`. Script 10 is idempotent on the fileset and
-always rebuilds the f2 cache. `MAXMISS` (script 10), `MAX_SRC` (13) and
+always rebuilds the f2 cache. `MAXMISS` and `MIN_SNPS` (script 10; it stops when fewer than 10,000 SNPs survive the
+mask), `MAX_SRC` (13) and
 `TOP` / `SOURCES` (14) are environment overrides.
 
 ## Reading the results
@@ -37,8 +38,19 @@ always rebuilds the f2 cache. `MAXMISS` (script 10), `MAX_SRC` (13) and
   `|dz| < 2` everywhere means distally indistinguishable from the target.
 - **13**: only `FIT` rows matter. `UNIDENTIFIABLE` = fits, but a weight SE exceeds
   `MAX_SE` (0.25): collinear sources, any weights fit, not evidence.
-  A 2-source `FIT` is evidence of admixture only when both sources are rejected
-  on their own (`note` column).
+  The `FIT` range is loose (weights from −2 SE to 1 + 2 SE), so read `weight_range`:
+  only `inside` (every weight ± 2 SE within 0–1) has two clearly non-zero components;
+  `outside` means the second source is not needed. A 2-source `FIT` whose parts are
+  both rejected alone (`note` column) is a candidate, not evidence: the one-source and
+  two-source models use different right sets. Read a nested question from the jackknife
+  SE of the weight in one `qpadm()` call; a `popdrop` row with a weight held at zero is
+  not a stand-alone single-source test.
+- **13, any verdict with p between about 0.01 and 0.2** follows the right set, the SNP
+  mask and the half of the genome used. Before quoting one, rerun it on odd and even
+  chromosomes and put present-day control individuals through the same models
+  (`../set6/41_modern_controls.R` shows the design). Do not compare p-values between
+  targets to learn about a source: the difference between two targets' f4 vectors does
+  not contain the source.
 - **14**: `z >= 3` means the target has ancestry related to X that the source
   lacks; `|z| < 3` everywhere means source and target form a clade.
 

@@ -5,9 +5,19 @@ candidates AADR already had but set 4 never used (**set 5**), the Migration- and
 Slavic-period genomes of Gretzinger et al. 2025 (**set 6**), and a PCA with those
 590 individuals projected into the same space.
 
+> **Superseded in part — read `PW_WGS_review_20261217.md` first.** An outside review
+> (2026-12-17) added the controls this report lacks. In short: the single-source fits to medieval
+> Polish groups are shared by most present-day Belarusian, Czech and Ukrainian controls; no
+> regional placement inside medieval Poland is supported (the statistic cannot place even an ideal
+> member); verdicts with p between about 0.01 and 0.2 are not stable; the WHG share and every
+> two-source model are not established; nMonte percentages for one person are not reliable.
+> The tables below are kept as the record of what was run.
+
 Target: consumer 30x WGS (CRAM, GRCh37), genotyped at panel sites by
 `01b_prepare_wgs.sh` (578,836 HO / 1,147,026 1240K autosomal SNPs). Every result
 below was computed on **both** panels; nothing is quoted that holds on only one.
+(2026-12-17: the HO SNPs are a subset of the 1240K SNPs on the same individuals, so agreement
+between the two panels is one confirmation, not two.)
 
 > **Label warnings.** `Poland_IA` is not Iron Age — it is 900–1200 CE Piast-era
 > burials. `MP` = Migration Period, `SP` = Slavic Period: chronological labels, not
@@ -136,6 +146,116 @@ Read together:
    Poland_SP carries R1a-Z280/CTS1211 instead.
 4. Trzciniec is nearer the Migration-Period phase than the Slavic-Period one: the
    earlier layer kept more of the Bronze Age substrate.
+
+### Control: present-day individuals reject Poland_SP too (2026-10-24)
+
+Gretzinger's own qpAdm (Supplementary Table S41) fits present-day Poznań Poles as
+95–98 % Gródek-SP and Ukrainians as ~100 %, which made the PW rejection above look
+like a PW-specific signal. `set6/41_modern_controls.R` reruns the tests on 35
+present-day individuals from the AADR HO panel — 1 Polish and 1 Czech whole genome
+(SGDP `.DG`), 10 Belarusian, 13 Ukrainian and 10 Czech Human Origins arrays — each
+as its own one-person group, in one joint cache with PW (HO, maxmiss=0, 50,595 SNPs;
+same right set as script 30: 10 distal outgroups + every unused candidate, rotating).
+
+| Group | n | Poland_SP alone rejected | median p | median z f4(Mbuti, Poland_MP; Poland_SP, T) |
+|---|---|---|---|---|
+| **PW** | 1 | yes | 9.4e-3 | −2.59 |
+| Polish (WGS) | 1 | no | 0.26 | −1.40 |
+| Czech (WGS) | 1 | yes | 1.6e-6 | +0.91 |
+| Belarusian | 10 | 10 | 2.2e-5 | −1.47 |
+| Ukrainian | 13 | 12 | 5.8e-4 | −1.04 |
+| Czech | 10 | 10 | 2.9e-6 | −0.90 |
+
+- **33 of 35 present-day Slavic individuals reject Poland_SP as a single source**,
+  including the Belarusians and Ukrainians Gretzinger models as ~100 % Gródek. The
+  rejection belongs to this model setup (the rotating right set holds the other
+  Slavic-period groups, NWUkraine_SP and EGermany_SP among them, plus Trzciniec and the Baltic LBA), not to PW. PW's p
+  is higher than every group median here. It is also not a WGS-vs-capture artefact:
+  the arrays reject as hard as the whole genomes.
+- **Trzciniec + Poland_SP fits PW** (p 0.46, Poland_SP 0.46). It fits 22 of the 35
+  controls (p ≥ 0.05); across all 35 the Poland_SP weight is 0.13–0.66, median 0.43,
+  so PW's weight is typical.
+- **f4(Mbuti, Poland_MP; Poland_SP, T)** is negative for most controls (median −0.9
+  to −1.5; Belarusian_04 −3.11, Ukrainian_13 −2.30). PW (−2.59 on this SNP set,
+  −3.72 on the 55K set above) is at the end of the same distribution, not outside it.
+  Point 2 above therefore does not single PW out: present-day East/West Slavs in
+  general sit slightly outside the Gródek MP→SP line.
+- The one Polish whole genome fits Poland_SP alone (p 0.26) and PW does not — but
+  with n = 1 on each side, and one Ukrainian also fitting, that difference is not
+  evidence of anything.
+- PW's own p moved from 1.4e-3 (55,180 SNPs) to 9.4e-3 (50,595 SNPs) with the SNP set
+  alone: p-values at this level are fit / no-fit, never a ranking.
+
+Run: `env FROM_SET=set6 TO_SET=set6m GROUPS=<M_* labels> Rscript aadr/set6/40_add_external.R ...`
+(GROUPS must go through `env` — it is a read-only bash variable), then
+`SET=set6m Rscript aadr/set6/41_modern_controls.R ./PW_WGS_HO PW M_`.
+
+### Can the two source hypotheses be told apart at all? (2026-10-24)
+
+`set6/42_source_competition.R`, on the same joint cache (HO, 50,595 SNPs). Three tests,
+run for PW and for all 35 present-day controls. **The answer is no, and the reason is a
+property of the sources, not of the target.**
+
+**A. qpWave clade test between candidate sources** (target-free; `p < 0.05` = the outgroups
+can tell the pair apart). Trzciniec is cleanly separable from the Migration/Slavic-period
+groups — but the groups that stand for the two rival hypotheses are not separable from
+each other:
+
+| Pair | p(clade) | distinguishable? |
+|---|---|---|
+| Trzciniec vs EGermany_SP | 2.5e-7 | yes |
+| Trzciniec vs Poland_MP | 1.8e-6 | yes |
+| Trzciniec vs NWUkraine_SP | 9.1e-6 | yes |
+| Trzciniec vs Poland_SP | 1.7e-5 | yes |
+| Poland_SP vs Lithuania_LBA | 0.056 | **no** |
+| Poland_SP vs EGermany_SP | 0.087 | **no** |
+| NWUkraine_SP vs Lithuania_LBA | 0.107 | **no** |
+| Trzciniec vs Lithuania_LBA | 0.169 | **no** |
+| Trzciniec vs Latvia_LBA_FlatGraves | 0.206 | **no** |
+| Trzciniec vs Estonia_LBA_StoneCistGraves | 0.313 | **no** |
+
+Read as failure-to-reject, not as proof of identity (the Stolarek error works in this
+direction too) — with 10 deep outgroups and 50K SNPs this test has limited power. But the
+*ordering* is the point: these outgroups resolve Trzciniec from the Slavic-period layer
+far better than they resolve the Slavic-period layer from the Baltic Bronze Age. Which is
+expected, given that the Slavic-period gene pool is itself modelled as ~71 % Baltic-BA-derived.
+
+**B. Single-source model competition** (base right = the 10 deep outgroups only; then each
+rival moved into the right set). With the weak base set, 8 of 9 single sources fit PW
+(Estonia_LBA p 0.90, Moldova_Scythian 0.46, Lithuania_LBA 0.42, NWUkraine_SP 0.27,
+Poland_SP 0.23, Latvia_LBA 0.11, Ukraine_Chernyakhiv 0.07, EGermany_SP 0.066; only
+Poland_MP rejects at 0.021). After competition, **only Poland_SP and NWUkraine_SP survive
+every rival** (min p_competed 0.075 and 0.051). Each Baltic LBA candidate is eliminated by
+another Baltic LBA group — Estonia_LBA falls to Latvia_LBA (0.022), Lithuania_LBA to
+Latvia_LBA (0.017) — which is what mutually indistinguishable sources do to each other.
+
+**C. Two-source models, rivals in the right set.** Here the identifiability failure becomes
+unmistakable. Across PW and all 35 controls, nearly every model fits nearly everyone, and
+the weights leave the admissible range entirely:
+
+| Second source X in Trz + X | mean weight, Belarusian (n=10) | Ukrainian (n=13) | Czech (n=10) | PW |
+|---|---|---|---|---|
+| Poland_SP | 0.453 | 0.305 | 0.445 | 0.192 ± 0.430 |
+| NWUkraine_SP | 0.425 | 0.286 | 0.485 | 0.280 ± 0.364 |
+| EGermany_SP | 0.253 | 0.102 | 0.460 | −0.023 ± 0.399 |
+| Lithuania_LBA | −0.156 | −1.075 | 1.513 | 0.192 ± 0.577 |
+| Latvia_LBA_FlatGraves | **−4.175** | **−3.567** | −1.171 | −0.824 ± 1.209 |
+
+Weights of −4.2 and +3.1 are not ancestry estimates; they are what a fit returns when the
+two sources are collinear. And the collinearity is exactly what test A measured: Trzciniec
+and the Baltic LBA groups are not distinguishable, so asking a model to split ancestry
+between them has no stable answer. **The failure of a Baltic-LBA second source is therefore
+not evidence against local persistence — it is the arithmetic of two near-identical
+sources.** Only Poland_SP and NWUkraine_SP keep weights inside plausible bounds, for PW and
+the controls alike, and even those stay unidentified (SE 0.22–0.43 here, 0.13 with the
+rotating right set).
+
+**Conclusion.** With pseudo-haploid genotypes, 50K shared SNPs and these outgroups, the
+"eastern Slavic-period source" and the "Trzciniec/Baltic-derived population already in
+place" hypotheses cannot be discriminated, because the populations standing in for them
+cannot be discriminated. This is not a statement about PW: it holds identically for 35
+present-day Belarusians, Ukrainians, Czechs and Poles. Any ranking of these two accounts
+from f-statistics on this data would be reading noise.
 
 ### Trzciniec + X: seven second sources still fit
 

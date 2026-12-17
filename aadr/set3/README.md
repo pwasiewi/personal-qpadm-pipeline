@@ -11,6 +11,8 @@ individual (400-1450 CE, outliers excluded) by site into historical regions
 | `regions.R` | region -> site map, period splits, reference periods, outgroups |
 | `20_build_f2.R` | reads the individuals, relabels, merges, measures per-group coverage, builds the f2 cache |
 | `21_region_tests.R` | A: are regions distinguishable at all (qpWave); B: pairwise f4(Mbuti, T; A, B); C: outgroup f3; D: rotating qpAdm over regions + periods |
+| `22_region_f4_geno.R` | test B from genotypes, each quadruple on its own SNPs (true allsnps; half the SE of the cached version) |
+| `23_direct_f4_controls.R` | f4(C, T; A, B) against pooled present-day controls, per control sub-group, and leave-one-out: the only form that tests the target |
 
 ```bash
 cd /path/to/personal-qpadm-pipeline   # run dirs are created here
@@ -18,6 +20,22 @@ M=./PW_WGS_HO/merged_pw_aadr_final_ready
 A=$AADR   # converted-GENO prefix, see ../../README.md §2
 Rscript aadr/set3/20_build_f2.R $M $A PW && Rscript aadr/set3/21_region_tests.R $M $A PW
 ```
+
+## Read this before interpreting a region
+
+On the data this set was written for, the regional question has **no answer**:
+
+- `f4(Mbuti, T; A, B)` is shared by every target. A z of −3.8 for the target came with a
+  median of −2.8 over 35 present-day controls and −2.4 for Han: it measured a property of
+  one reference group. Use `23_direct_f4_controls.R`; it found 0 of 36 pairs at |z| ≥ 2.
+- A null from script 23 is not "no regional lean" until a positive control passes. Two
+  were run: real individuals held out of their own region, and synthetic diploid genomes
+  drawn from the allele frequencies of half a region and tested against the other half.
+  The synthetic members reached a median |z| of 0.71; only one family placed strongly.
+- The regions are one or two cemeteries each (Masovia = Płońsk 17 of 18), so a region
+  test is a cemetery test, and qpWave already says the regions are barely distinguishable.
+- The rotating table (test D) gives single-genome verdicts; near p = 0.05 they flip
+  between random halves of the genome.
 
 ## Strict mode only (default)
 

@@ -236,6 +236,8 @@ Rscript aadr_eu/08_two_source.R     ./NN_FF/merged_pw_aadr_final_ready $AADR NN
 
 Short labels only; no personal data is in this repository.
 
+- `aadr/examples/PW_WGS_review_20261217.md` — **current state** after an outside review: what is
+  shown, not shown, without power, and withdrawn. Read this before the two reports below.
 - `aadr/examples/PW_WGS_aadr.md` — PW 30x WGS: sets 1–4, PW vs JW, own PCA.
 - `aadr/examples/PW_JW_arrays_aadr.md` — PW (FTDNA) and JW (MyHeritage) arrays, set 1.
 - `aadr_eu/examples/AM_FF_aadr_eu.md` — AM (PGP-HMS FTDNA file), aadr_eu.
@@ -244,13 +246,17 @@ In brief:
 - On arrays, set 1 rejects only East-Asian/Siberian, Near-Eastern, Ashkenazi and
   pure early-farmer sources. It finds no hidden second component and no separate
   Germany/Corded Ware component. It cannot choose among European sources.
-- On WGS with ancient outgroups, PW fits early medieval Poland: Poland_IA
-  (= Piast-era 900–1200 CE despite the label), Poland_EarlySlav,
-  Poland_EarlyMedieval_Slav, and also Lithuania_LBA. It rejects the Volhynian
-  Lusatians, Wielbark, Przeworsk, Trzciniec and Corded Ware as sole sources.
-  Regionally, Greater Poland, Masovia and Lubusz fit, while Silesia and Kuyavia do
-  not. With pre-medieval sources only, PW needs two: East-Baltic LBA ~30–45 % plus
-  Central/Northern European IA.
+- On WGS with ancient outgroups, PW fits the three medieval Polish groups (Poland_IA
+  = Piast-era 900–1200 CE despite the label, Poland_EarlySlav,
+  Poland_EarlyMedieval_Slav) as single sources. So do 27–28 of 34 present-day
+  Belarusian, Czech and Ukrainian controls: this describes present-day Slavic-speaking
+  populations in general. Corded Ware, Avar-period and Conqueror sources are rejected
+  for PW and for every control. Wielbark, Przeworsk and Sweden_IA are rejected for PW
+  but fit most controls, and the direct test of that difference is null (z +0.99).
+- No regional placement inside medieval Poland is supported: the test cannot place
+  even an ideal member of a region. Lithuania_LBA, the Volhynian Lusatians, Trzciniec,
+  every two-source model and the ~5 % WHG share are not established (unstable between
+  genome halves or within one standard error of zero).
 - PW and JW are indistinguishable on their shared SNPs.
 - AM (US, PGP-HMS) is European with no detectable admixture from another continent.
   A continental North-West European early-medieval source (Germany_AltInden) fits
